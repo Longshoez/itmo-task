@@ -162,8 +162,8 @@ export const useEventsFiltered = () => {
                 const eventDate = new Date(`${event.date} ${event.time}`);
                 const now = new Date();
 
-                // Garder uniquement les événements futurs
-                return eventDate.getTime() > now.getTime();
+                // Garder uniquement les événements futurs et aujourd'hui
+                return eventDate.getTime() >= now.getTime();
             })
 
             // ─────────────────────────────────────────────────────
@@ -171,7 +171,7 @@ export const useEventsFiltered = () => {
             // ─────────────────────────────────────────────────────
             .filter((event) => {
                 // Pas de filtre sélectionné = on garde tout
-                if (!categoryFilter || categoryFilter === 'all' || searchFilter) return true;
+                if (!categoryFilter || categoryFilter === 'all') return true;
 
                 // Comparaison stricte (string vs string)
                 return String(event.category) === String(categoryFilter);

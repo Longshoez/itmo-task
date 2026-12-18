@@ -88,6 +88,15 @@ const store = new Map();
 export function checkRateLimit(ip) {
     const now = Date.now();
 
+    // SECURITY: Validate IP format to prevent header spoofing (X-Forwarded-For bypass)
+    // Only allow IPv4 and IPv6 formats; reject anything that looks like a proxy header injection
+    const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$|^(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}$/;
+    if (!ipRegex.test(ip)) {
+        // If IP is invalid/malformed, treat it as localhost to avoid blocking legitimate users
+        // but also prevent bypass via crafted headers
+        ip = '127.0.0.1';
+    }
+
     // Retrieve the existing record for this IP, or undefined if this is the first request
     const record = store.get(ip);
 

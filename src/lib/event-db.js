@@ -41,7 +41,7 @@ export function register(user, id) {
     db.exec('BEGIN IMMEDIATE');
     try { const event = eventById(id);
         if (!event) { db.exec('ROLLBACK'); return { error: 'Мероприятие не найдено', status: 404 }; }
-        if (new Date(`${event.date}T${event.time}`) <= new Date()) { db.exec('ROLLBACK'); return { error: 'Мероприятие уже прошло', status: 409 }; }
+        if (new Date(`${event.date}T${event.time}`) < new Date()) { db.exec('ROLLBACK'); return { error: 'Мероприятие уже прошло', status: 409 }; }
         if (db.prepare('SELECT id FROM registrations WHERE user_id=? AND event_id=?').get(String(user), String(id))) { db.exec('ROLLBACK'); return { error: 'Вы уже записаны', status: 409 }; }
         const { count } = db.prepare('SELECT count(*) AS count FROM registrations WHERE event_id=?').get(String(id));
         if (count >= Number(event.maxParticipants)) { db.exec('ROLLBACK'); return { error: 'Свободных мест нет', status: 409 }; }
